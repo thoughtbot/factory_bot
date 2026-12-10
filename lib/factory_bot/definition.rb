@@ -51,6 +51,10 @@ module FactoryBot
     end
 
     def define_trait(trait)
+      if @defined_traits.any? { |defined| defined.name == trait.name }
+        raise DuplicateDefinitionError, "Trait already defined: #{trait.name}"
+      end
+
       @defined_traits.add(trait)
     end
 

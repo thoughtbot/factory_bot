@@ -32,8 +32,8 @@ describe FactoryBot::Definition do
   end
 
   it "maintains a list of traits" do
-    trait1 = double(:trait)
-    trait2 = double(:trait)
+    trait1 = FactoryBot::Trait.new(:trait_one)
+    trait2 = FactoryBot::Trait.new(:trait_two)
     definition = described_class.new(:name)
     definition.define_trait(trait1)
     definition.define_trait(trait2)
@@ -41,11 +41,13 @@ describe FactoryBot::Definition do
     expect(definition.defined_traits).to include(trait1, trait2)
   end
 
-  it "adds only unique traits" do
-    trait1 = double(:trait)
+  it "raises an error when defining a trait with a name that is already defined" do
     definition = described_class.new(:name)
-    definition.define_trait(trait1)
-    definition.define_trait(trait1)
+    definition.define_trait(FactoryBot::Trait.new(:admin) { name { "Admin" } })
+
+    expect {
+      definition.define_trait(FactoryBot::Trait.new(:admin) { name { "Administrator" } })
+    }.to raise_error(FactoryBot::DuplicateDefinitionError, "Trait already defined: admin")
 
     expect(definition.defined_traits.size).to eq 1
   end
