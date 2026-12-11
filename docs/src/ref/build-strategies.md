@@ -55,8 +55,9 @@ default, it calls `#save!`.
 ## `attributes_for`
 
 The `FactoryBot.attributes_for` method constructs a Hash with the attributes
-and their values, using `initialize_with`. The `attributes_for_pair` and
-`attributes_for_list` methods work similarly as `build_pair` and `build_list`.
+and their values. It does not call `initialize_with`. The `attributes_for_pair`
+and `attributes_for_list` methods work similarly as `build_pair` and
+`build_list`.
 
 Associations are constructed using the `null` build strategy (they are not built).
 
