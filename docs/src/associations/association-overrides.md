@@ -27,4 +27,12 @@ author = build(:author, name: 'Eunji')
 post = build(:post, author:)
 ```
 
+With `attributes_for`, the returned hash omits the `author` association even
+when you override it. To include the foreign key, pass `author_id` directly:
+
+```ruby
+attributes_for(:post, author: eunji).key?(:author) # => false
+attributes_for(:post, author_id: 5)[:author_id]    # => 5
+```
+
 [omitting values]: https://docs.ruby-lang.org/en/3.1/syntax/literals_rdoc.html#label-Hash+Literals
