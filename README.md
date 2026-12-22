@@ -57,7 +57,26 @@ Supported Ruby versions are listed in `.github/workflows/build.yml` ([source](ht
 Contributing
 ------------
 
-Please see [CONTRIBUTING.md](https://github.com/thoughtbot/factory_bot/blob/main/CONTRIBUTING.md).
+New to contributing? Install a [supported Ruby version](#supported-ruby-versions)
+and [Bundler](https://bundler.io/), then fork this repository and clone your fork.
+From the `factory_bot` directory, run:
+
+```shell
+bundle install
+bundle exec rake spec:unit
+```
+
+The unit suite is a useful starting point for getting familiar with the code in
+`lib/factory_bot` and the corresponding tests in `spec/factory_bot`. You can run a
+single spec while working on a change, for example:
+
+```shell
+bundle exec rspec spec/factory_bot/aliases_spec.rb
+```
+
+Before opening a pull request, run `bundle exec rake` for the full suite and
+formatting checks. See [CONTRIBUTING.md](https://github.com/thoughtbot/factory_bot/blob/main/CONTRIBUTING.md)
+for the contribution workflow and more test commands.
 
 factory_bot was originally written by Joe Ferris and is maintained by thoughtbot.
 Many improvements and bugfixes were contributed by the [open source
