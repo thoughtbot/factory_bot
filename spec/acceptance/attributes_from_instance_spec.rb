@@ -48,4 +48,61 @@ describe "calling methods on the model instance" do
       expect(FactoryBot.attributes_for(:user, age: 25)[:age_copy]).to eq 25
     end
   end
+
+  context "when calling model methods that also exist on NilClass" do
+    before do
+      define_model("Profile",
+        label: :string,
+        items: :string,
+        as_hash: :string,
+        is_present: :boolean,
+        is_blank: :boolean) do
+        def to_s
+          "Profile"
+        end
+
+        def to_a
+          ["Profile"]
+        end
+
+        def to_h
+          {kind: "Profile"}
+        end
+      end
+
+      FactoryBot.define do
+        factory :profile do
+          label { to_s }
+          items { to_a }
+          as_hash { to_h }
+          is_present { present? }
+          is_blank { blank? }
+        end
+      end
+    end
+
+    it "returns nil for each build class method during attributes_for instead of delegating to nil" do
+      expect(FactoryBot.attributes_for(:profile)).to eq(
+        label: nil,
+        items: nil,
+        as_hash: nil,
+        is_present: nil,
+        is_blank: nil
+      )
+    end
+
+    it "raises NoMethodError during attributes_for for NilClass methods not defined on the build class" do
+      define_class("PlainModel") do
+        attr_accessor :items
+      end
+
+      FactoryBot.define do
+        factory :plain_model do
+          items { to_a }
+        end
+      end
+
+      expect { FactoryBot.attributes_for(:plain_model) }.to raise_error(NoMethodError)
+    end
+  end
 end
