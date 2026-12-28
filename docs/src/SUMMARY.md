@@ -99,3 +99,4 @@
 - [`has_and_belongs_to_many` associations](cookbook/has_and_belongs_to_many-associations.md)
 - [Polymorphic associations](cookbook/polymorphic-associations.md)
 - [Interconnected associations](cookbook/interconnected-associations.md)
+- [Active Storage attachments](cookbook/active-storage-attachments.md)
