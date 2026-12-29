@@ -1,32 +1,14 @@
 describe FactoryBot::NullFactory do
-  it "delegates defined traits to its definition" do
+  it "has no parent" do
     null_factory = FactoryBot::NullFactory.new
 
-    expect(null_factory).to delegate(:defined_traits).to(:definition)
+    expect(null_factory.parent).to be_nil
   end
 
-  it "delegates callbacks to its definition" do
+  it "has no build class" do
     null_factory = FactoryBot::NullFactory.new
 
-    expect(null_factory).to delegate(:callbacks).to(:definition)
-  end
-
-  it "delegates attributes to its definition" do
-    null_factory = FactoryBot::NullFactory.new
-
-    expect(null_factory).to delegate(:attributes).to(:definition)
-  end
-
-  it "delegates constructor to its definition" do
-    null_factory = FactoryBot::NullFactory.new
-
-    expect(null_factory).to delegate(:constructor).to(:definition)
-  end
-
-  it "has a nil value for its compile attribute" do
-    null_factory = FactoryBot::NullFactory.new
-
-    expect(null_factory.compile).to be_nil
+    expect(null_factory.build_class).to be_nil
   end
 
   it "has a nil value for its class_name attribute" do
@@ -35,15 +17,29 @@ describe FactoryBot::NullFactory do
     expect(null_factory.class_name).to be_nil
   end
 
-  it "has an instance of FactoryBot::AttributeList for its attributes attribute" do
-    null_factory = FactoryBot::NullFactory.new
+  describe "#compiled" do
+    it "has no attributes" do
+      null_factory = FactoryBot::NullFactory.new
 
-    expect(null_factory.attributes).to be_an_instance_of(FactoryBot::AttributeList)
-  end
+      expect(null_factory.compiled.attributes).to eq({})
+    end
 
-  it "has FactoryBot::Evaluator as its evaluator class" do
-    null_factory = FactoryBot::NullFactory.new
+    it "has the global callbacks as its callbacks" do
+      null_factory = FactoryBot::NullFactory.new
 
-    expect(null_factory.evaluator_class).to eq FactoryBot::Evaluator
+      expect(null_factory.compiled.callbacks).to eq FactoryBot::Internal.callbacks
+    end
+
+    it "has the global constructor as its constructor" do
+      null_factory = FactoryBot::NullFactory.new
+
+      expect(null_factory.compiled.constructor).to eq FactoryBot::Internal.constructor
+    end
+
+    it "has the global to_create as its to_create" do
+      null_factory = FactoryBot::NullFactory.new
+
+      expect(null_factory.compiled.to_create).to eq FactoryBot::Internal.to_create
+    end
   end
 end

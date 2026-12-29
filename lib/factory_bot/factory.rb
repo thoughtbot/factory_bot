@@ -19,12 +19,10 @@ module FactoryBot
         automatically_define_enum_traits: options[:automatically_define_enum_traits],
         uri_manager: @uri_manager
       )
-      @compiled = false
     end
 
     delegate :add_callback, :declare_attribute, :to_create, :define_trait, :constructor,
-      :defined_traits, :defined_traits_names, :inherit_traits, :append_traits,
-      to: :@definition
+      :defined_traits, to: :@definition
 
     def build_class
       @build_class ||= if class_name.is_a? Class
@@ -37,23 +35,7 @@ module FactoryBot
     end
 
     def run(build_strategy, overrides, &block)
-      block ||= ->(result) { result }
-
-      compile
-
-      strategy = Strategy.lookup_strategy(build_strategy).new
-
-      evaluator = evaluator_class.new(strategy, overrides.symbolize_keys)
-      attribute_assigner = AttributeAssigner.new(evaluator, build_class, &compiled_constructor)
-
-      observer = CallbacksObserver.new(callbacks, evaluator)
-      evaluation = Evaluation.new(evaluator, attribute_assigner, compiled_to_create, observer)
-
-      evaluation.notify(:before_all, nil)
-      instance = strategy.result(evaluation).tap(&block)
-      evaluation.notify(:after_all, instance)
-
-      instance
+      compiled.run(build_strategy, overrides, &block)
     end
 
     def human_names
@@ -61,7 +43,7 @@ module FactoryBot
     end
 
     def associations
-      evaluator_class.attribute_list.associations
+      compiled.associations
     end
 
     # Names for this factory, including aliases.
@@ -93,72 +75,13 @@ module FactoryBot
       [name] + @aliases
     end
 
-    def compile
-      unless @compiled
-        parent.compile
-        inherit_parent_traits
-        @definition.inherit_automatically_define_enum_traits(parent.definition)
-        @definition.compile(build_class)
-        build_hierarchy
-        @compiled = true
-      end
+    # The cached snapshot for this factory with the given traits applied.
+    def compiled(trait_names = [])
+      Internal.compiled_factory(self, trait_names)
     end
 
-    def with_traits(traits)
-      clone.tap do |factory_with_traits|
-        factory_with_traits.append_traits traits
-      end
-    end
-
-    protected
-
-    def class_name
-      @class_name || parent.class_name || name
-    end
-
-    def evaluator_class
-      @evaluator_class ||= EvaluatorClassDefiner.new(attributes, parent.evaluator_class).evaluator_class
-    end
-
-    def attributes
-      compile
-      AttributeList.new(@name).tap do |list|
-        list.apply_attributes definition.attributes
-      end
-    end
-
-    def hierarchy_class
-      @hierarchy_class ||= Class.new(parent.hierarchy_class)
-    end
-
-    def hierarchy_instance
-      @hierarchy_instance ||= hierarchy_class.new
-    end
-
-    def build_hierarchy
-      hierarchy_class.build_from_definition definition
-    end
-
-    def callbacks
-      hierarchy_instance.callbacks
-    end
-
-    def compiled_to_create
-      hierarchy_instance.to_create
-    end
-
-    def compiled_constructor
-      hierarchy_instance.constructor
-    end
-
-    private
-
-    def assert_valid_options(options)
-      options.assert_valid_keys(:class, :parent, :aliases, :traits, :automatically_define_enum_traits)
-
-      unless [nil, true, false].include?(options[:automatically_define_enum_traits])
-        raise ArgumentError, "automatically_define_enum_traits must be true or false"
-      end
+    def compile_with_traits(trait_names)
+      Compiler.new(self, trait_names).compile
     end
 
     def parent
@@ -169,20 +92,20 @@ module FactoryBot
       end
     end
 
-    def inherit_parent_traits
-      parent.defined_traits.each do |trait|
-        next if defined_traits_names.include?(trait.name)
-        define_trait(trait.clone)
-      end
+    protected
+
+    def class_name
+      @class_name || parent.class_name || name
     end
 
-    def initialize_copy(source)
-      super
-      @definition = @definition.clone
-      @evaluator_class = nil
-      @hierarchy_class = nil
-      @hierarchy_instance = nil
-      @compiled = false
+    private
+
+    def assert_valid_options(options)
+      options.assert_valid_keys(:class, :parent, :aliases, :traits, :automatically_define_enum_traits)
+
+      unless [nil, true, false].include?(options[:automatically_define_enum_traits])
+        raise ArgumentError, "automatically_define_enum_traits must be true or false"
+      end
     end
   end
 end

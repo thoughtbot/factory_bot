@@ -20,12 +20,9 @@ describe FactoryBot::Internal do
   describe ".trait_by_name" do
     it "finds a previously registered trait" do
       trait = FactoryBot::Trait.new(:admin)
-      klass = instance_double("klass")
       FactoryBot::Internal.register_trait(trait)
 
-      expect(trait.klass).to be_nil
-      expect(FactoryBot::Internal.trait_by_name(trait.name, klass)).to eq trait
-      expect(trait.klass).to eq klass
+      expect(FactoryBot::Internal.trait_by_name(trait.name)).to eq trait
     end
   end
 
@@ -121,6 +118,33 @@ describe FactoryBot::Internal do
       factory = FactoryBot::Factory.new(:object)
       FactoryBot::Internal.register_factory(factory)
       expect(FactoryBot::Internal.factory_by_name(factory.name)).to eq factory
+    end
+  end
+
+  describe ".compiled_factory" do
+    it "caches the snapshot by factory name and trait names" do
+      define_class("User")
+      factory = FactoryBot::Internal.register_factory(FactoryBot::Factory.new(:user))
+      factory.define_trait(FactoryBot::Trait.new(:admin))
+      factory.define_trait(FactoryBot::Trait.new(:vip))
+
+      compiled = FactoryBot::Internal.compiled_factory(factory, [:admin, "vip"])
+
+      expect(FactoryBot::Internal.compiled_factory(factory, ["admin", :vip])).to equal compiled
+      expect(FactoryBot::Internal.compiled_factory(factory, [])).not_to equal compiled
+    end
+
+    it "is cleared by define and modify" do
+      define_class("User")
+      factory = FactoryBot::Internal.register_factory(FactoryBot::Factory.new(:user))
+      compiled = FactoryBot::Internal.compiled_factory(factory)
+
+      FactoryBot.define {}
+      expect(FactoryBot::Internal.compiled_factory(factory)).not_to equal compiled
+
+      compiled = FactoryBot::Internal.compiled_factory(factory)
+      FactoryBot.modify { factory(:user) {} }
+      expect(FactoryBot::Internal.compiled_factory(factory)).not_to equal compiled
     end
   end
 

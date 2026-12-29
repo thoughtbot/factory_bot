@@ -7,21 +7,17 @@ module FactoryBot
       @definition = Definition.new(:null_factory)
     end
 
-    delegate :defined_traits, :callbacks, :attributes, :constructor,
-      :to_create, to: :definition
+    def parent
+    end
 
-    def compile
+    def build_class
     end
 
     def class_name
     end
 
-    def evaluator_class
-      FactoryBot::Evaluator
-    end
-
-    def hierarchy_class
-      FactoryBot::DefinitionHierarchy
+    def compiled(_trait_names = [])
+      Internal.compiled_configuration
     end
   end
 end
